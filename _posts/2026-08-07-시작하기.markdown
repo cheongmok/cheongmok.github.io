@@ -1,0 +1,46 @@
+---
+layout: post
+title:  "시작하기"
+date:   2026-08-07 15:00:00 +0900
+categories: study
+tags: [jekyll]
+---
+
+# GitHub pages 에서 jekyll을 사용하여 블로그 시작해보기
+
+1. jekyll 설치
+
+    [jekyll 설치 방법]은 사이트에서 참고
+
+    RubyInstaller를 통한 설치를 사용
+
+    버전은 3.4.10 버전을 사용했는데, 4.0버전을 사용하니까 루비 버전을 4버전 미만에서만 가능한다길래 삭제후 재설치 과정을 겪음.. 최신 버전도 지원해주세요
+
+2. 레포지토리 생성
+
+    [Jekyll을 사용하여 GitHub Pages 사이트 만들기]
+
+    순서대로 진행하면 됨
+    어딜가나 늘 말하지만 레포지토리 이름은 꼭 <username>.github.io 
+
+    설정 > Pages 에서 Build and deployment 선택지는 2개인데, 브랜치에서 배포 또는 GitHub Actions에서 배포 두 방법이 있음
+    본인은 GitHub Actions에 대한 이해도 아직 부족해서 브랜치에서 배포로 선택
+
+3. 일단 시작해보기
+
+    _config.yml 파일을 수정해서 이름 등등 바꿔보기
+    새로운 포스트 작성해보기 < 바로 지금 포스트가 되시겠다.
+
+    테마는 기본 테마를 적용했는데, 아직 테마를 바꾸는건 시기상조인것같고 jekyll과 조금 더 친해지고 나서 바꿔보도록 하자
+
+---
+
+ToDo : 
+- 카테고리 세분화? 시키기
+- 마크다운 언어 이해해보기
+- 앞으로 공부할 내용 정리해보기
+- __꾸준히 하기__
+
+[Jekyll을 사용하여 GitHub Pages 사이트 만들기]: https://docs.github.com/ko/pages/setting-up-a-github-pages-site-with-jekyll/creating-a-github-pages-site-with-jekyll
+
+[jekyll 설치 방법]: https://jekyllrb-ko.github.io/docs/installation/windows/
