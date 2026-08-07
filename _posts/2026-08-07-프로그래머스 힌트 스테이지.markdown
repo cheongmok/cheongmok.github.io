@@ -1,0 +1,77 @@
+---
+layout: post
+title:  "프로그래머스 힌트 스테이지"
+date:   2026-08-07 16:00:08 +0900
+categories: algorithm
+tags: [programmers, javascript]
+---
+
+[힌트 스테이지](https://school.programmers.co.kr/learn/courses/30/lessons/468377?language=javascript)
+
+## 문제 개요
+
+- 총 16개의 스테이지
+- i번 힌트는 오직 i번 스테이지에서만 사용 가능
+- 최대 n-1개의 힌트권 사용 가능하고 초기에는 힌트권이 없음
+- 스테이지마다 힌트 번들 구매 가능
+- 힌트 번들에는 최대 19장의 힌트권, 같은 번호 있을 수 있음
+- i번 스테이지에서 판매하는 힌트는 모두 i+1번 이상 
+
+## 문제 해결
+
+16개의 스테이지, 그리고 힌트 번들을 판매하기 때문에 번들을 구매한다, 구매하지 않늗다의 분기가 2로 나뉘기 때문에 2^16의 경우의 수만 발생하기 때문에 완전 탐색으로 진행
+
+매 스테이지를 해결 하면서
+- 힌트 번들을 구매한다
+- 힌트 번들을 구매하지 않는다
+로 분기하며 dfs를 진행
+
+## 코드
+
+```
+// 1. 스테이지를 해결
+// 2. 번들을 구매 or 구매 x
+
+function solution(cost, hint) {
+    let minCost = 20000000;
+    const [n, k] = [cost.length, hint[0].length];
+    
+    /*
+        스테이지 해결 함수
+        num 현재 해결해야하는 스테이지 번호
+        hints 현재 가지고 있는 힌트권
+        cost 현재 까지 사용한 해결 비용 */
+    const solve = (num, hints, total) => {
+        // 마지막 스테이지인경우 종료
+        if (num === n) {
+            // 힌트권 만큼 스테이지 해결
+            total += cost[num - 1][Math.min(hints[num], n - 1)];
+            
+            minCost = Math.min(minCost, total);
+            return;
+        }
+        
+        // 스테이지를 해결
+        total += cost[num - 1][Math.min(hints[num], n - 1)];
+        
+        // 2. 번들을 구매x
+        solve(num + 1, [...hints], total);
+        
+        // 2. 번들을 구매
+        total += hint[num - 1][0];
+        for (let idx = 1; idx <= k; ++idx) {
+            const hintStage = hint[num - 1][idx];
+            hints[hintStage]++;
+        }
+        solve(num + 1, [...hints], total);
+    }
+    
+    solve(1, new Array(n + 1).fill(0), 0);
+    
+    return minCost;
+}
+```
+
+## 회고
+
+처음 문제를 봤을때는 이해가 잘 안되었는데, 읽어보니 힌트권을 번들째로 팔아서 번들을 사냐 마느냐 2가지로 밖에 분기가 안되고, 총 스테이지가 16개밖에 없으므로 완탐으로 쉽게 해결 되었다.
