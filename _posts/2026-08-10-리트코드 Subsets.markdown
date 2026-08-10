@@ -1,0 +1,48 @@
+---
+layout: post
+title:  "리트코드 Subsets"
+date:   2026-08-10 15:30:08 +0900
+categories: algorithm
+tags: [leetcode, typescript]
+---
+
+# [Subsets](https://leetcode.com/problems/subsets/)
+
+## 문제개요
+- 고유한 정수 배열 nums가 주어지고, 모든 가능한 부분집합을 반환
+- 중복된 부분집합은 없어야 하고, 순서는 상관없음
+
+## 제한사항
+- 1 <= nums.length <= 10
+- -10 <= nums[i] <= 10
+- nums의 모든 요소는 고유함
+
+## 문제풀이
+
+부분집합을 모두 찾는 문제
+
+부분집합을 찾는 쉬운 방법은 원소를 포함하거나 포함하지 않은 경우를 재귀로 탐색하는 방법
+
+시간 복잡도는 O(2^n)으로 n이 10이므로 가능
+
+```
+function subsets(nums: number[]): number[][] {
+    const allSubsets: number[][] = [];
+    
+    const subset = (idx: number, set: number[]) => {
+        if (idx === nums.length) {
+            allSubsets.push([...set]);
+            return;
+        }
+
+        // 부분 집합에 포함
+        subset(idx + 1, [...set, nums[idx]]);
+        // 부분 집합에 포함 x
+        subset(idx + 1, [...set]);
+    }
+
+    subset(0, []);
+
+    return allSubsets;
+};
+```
