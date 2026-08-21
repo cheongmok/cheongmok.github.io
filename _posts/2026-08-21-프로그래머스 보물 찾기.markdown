@@ -1,0 +1,112 @@
+---
+layout: post
+title:  "프로그래머스 보물 찾기"
+date:   2026-08-21 14:10:08 +0900
+categories: algorithm
+tags: [programmers, javascript, dp]
+---
+
+# [보물 찾기](https://school.programmers.co.kr/learn/courses/30/lessons/468378?language=javascript)
+
+## 문제 개요
+
+- w x h 크기의 격자 모양 땅 속에 단 하나의 보물
+- 굴착 로봇에 명령을 내리면 원하는 열을 세로로 파냄
+- 보물이 없더라도 왼쪽, 오른쪽에 보물이 있는지 알려줌
+- 땅을 팔때마다 깊이만큼 비용 발생
+- 총 비용이 money를 넘지 않고, excavate 함수를 호출해 한번 이상 0을 받아야 하고, 보물이 있었던 열을 반환해야함
+
+## 제한사항
+
+* 2 <= depth의 길이 <= 200
+    - depth[i]는 i+1 열의 굴착 가능한 최대 깊이
+    - 1 <= depth[i] <= 100,000
+* 1 <= money <= depth의 원소의 합
+    - 운에 맡기지 않고 100%확률로 보물을 찾기 위한 최소 비용 <= money
+* excavate 함수는 굴착할 열의 위치를 전달받고, 굴착 결과에 따라 -1, 0, 1 반환
+    - 1 ~ w 사이의 정수가 아닌 값을 전달하면 오답
+    - 보물을 찾은 경우 0, 왼쪽 방향에 있는 경우 -1, 오른쪽 방향에 있는 경우 1
+    - excavate 함수를 호출할 때마다 굴착할 열의 최대 깊이만큼 비용 발생
+    - 주어진 비용을 초과하지 않는 범위 내에서 원하는 만큼 호출 가능
+
+## 문제 해결
+
+처음 문제 해결 방법으로 떠올린 방법은 이분탐색
+
+이분 탐색으로 하면 문제가 무엇이냐? 비싼 (깊이가 깊은) 케이스의 경우를 예외로 둘 수 없다.
+
+[2, 100, 1, 100, 3, 100, 1]	200	5
+
+해당 케이스에서 바로 문제가 발생했는데, 이분탐색으로 4번 6번 열을 이미 탐색하고 나니 더이상 발굴할 비용이 없어서 오답처리
+
+해결방안이 생각 안나서 크기가 별로 크지 않아서 dp를 생각해봤지만 제 머리론 한계...
+
+[문제해설(https://tech.kakao.com/posts/814)](https://tech.kakao.com/posts/814)
+
+역시나? dp로 풀 수 있는 문제였다. 제일 약한 부분이 dp란 말이죠ㅠㅠ
+
+문제 제한사항에 100% 찾을 수 있는 최소비용은 보장해주기 때문에 각 구간마다 확실하게 찾을 수 있는 최소비용을 구해놓는다
+
+cost[L][R]은 L~R 구간에 보물이 있을 때, 최소비용
+
+pick[L][R]은 L~R 구간에 보물이 있을 때, 고를 열
+
+이때 최소비용은 L ~ R 구간 안의 i열에 대하여 i열에 존재하는 경우, 왼쪽에 있는 경우, 오른쪽에 있는 경우 3가지로 나뉘고 이 중 가장 큰 값이 최소비용
+
+```
+cost[L][R] = Math.max(depth[i], depth[i] + cost[L][i - 1], depth[i] + cost[i + 1][R]);
+```
+
+그때 고를 열은 해당 최소비용이 최소가 되는 i값을 고르면 된다
+
+cost와 pick을 채우고 나면 1 ~ w 구간에서 고를 열 (pick[1][w]) 부터 시작해서 excavate함수를 호출해 나가면 된다
+
+## 코드
+
+```
+function solution(depth, money, excavate) {
+    const length = depth.length;
+    depth.unshift(0);
+    
+    const cost = Array.from(new Array(depth.length + 1), () => new Array(depth.length + 1).fill(0));
+    const pick = Array.from(new Array(depth.length + 1), () => new Array(depth.length + 1).fill(0));
+    
+    for (let idx = 1; idx <= length; ++idx) {
+        cost[idx][idx] = depth[idx];
+    }
+    
+    for (let left = 1; left <= length; ++left) {
+        for (let right = length; right > 0; --right) {
+            const [L, R] = left <= right ? [left, right] : [right, left];
+            let minCost = Infinity;
+            for (let treasure = L; treasure <= R; ++treasure) {
+                let currentCost = Math.max(depth[treasure], depth[treasure] + cost[L][treasure - 1],
+                                            depth[treasure] + cost[treasure + 1][R]);    
+                if (currentCost < minCost) {
+                    pick[L][R] = treasure;
+                    cost[L][R] = currentCost;
+                    minCost = currentCost;
+                }
+            }   
+        }
+    }
+    
+    let [left, right] = [1, length];
+    while (true) {
+        const col = pick[left][right];
+        const result = excavate(col);
+        if (result === 0) return col;
+        else if (result < 0) {
+            right = col - 1;
+        } else {
+            left = col + 1;
+        }
+    }
+}
+```
+
+## 회고
+
+코드만 보면 쉬워보이긴 하는데...
+
+역시 dp 문제는 점화식 세우는 거랑 해당 문제를 dp문제로 인식하는 것부터가 넘 벽이다ㅏㅏ
